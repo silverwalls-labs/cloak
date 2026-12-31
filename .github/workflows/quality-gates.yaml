@@ -883,6 +883,10 @@ jobs:
         run: npm ci
 
       - name: Build native prebuild (release)
+        # --use-napi-cross downloads its toolchain with `npm pack <package>`.
+        # npm counts that as a remote dependency, which .npmrc refuses.
+        env:
+          npm_config_allow_remote: all
         working-directory: crates/cloak-node
         run: npx napi build --release --platform --esm ${{ matrix.napi-cross }} --target ${{ matrix.target }}
 
