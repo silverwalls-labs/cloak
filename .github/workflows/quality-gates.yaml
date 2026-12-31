@@ -41,7 +41,7 @@ jobs:
       - name: Validate PR Commits
         uses: silverwalls-labs/commit-sentinel-action@22dc850ea1c3b3c724d9541ffb1c2bd08776f8e5 # main 2026-12-31
         with:
-          version: 0.7.1
+          version: 0.7.2
           base: origin/${{ github.event.pull_request.base.ref }}
           config: commit-sentinel.config.json
 
