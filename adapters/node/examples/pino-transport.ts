@@ -50,21 +50,21 @@ import { createEngine, createCloakTransform } from "../src/index.ts";
  * a `Writable` that pino will write serialized log lines into.
  */
 export default async function (): Promise<Transform> {
-  const engine = await createEngine({
-    redaction: { digestKey: "env:CLOAK_DIGEST_KEY" },
-  });
+	const engine = await createEngine({
+		redaction: { digestKey: "env:CLOAK_DIGEST_KEY" },
+	});
 
-  const redactor = createCloakTransform(engine);
+	const redactor = createCloakTransform(engine);
 
-  // Pipeline: pino → redactor → stdout (in the worker thread).
-  // We don't await this — pipeline runs until the source ends.
-  pipeline(redactor, process.stdout).catch((err) => {
-    // Broken pipe (EPIPE) is expected when the parent exits.
-    if ((err as NodeJS.ErrnoException).code !== "EPIPE") {
-      console.error("cloak transport pipeline error:", err);
-    }
-  });
+	// Pipeline: pino → redactor → stdout (in the worker thread).
+	// We don't await this — pipeline runs until the source ends.
+	pipeline(redactor, process.stdout).catch((err) => {
+		// Broken pipe (EPIPE) is expected when the parent exits.
+		if ((err as NodeJS.ErrnoException).code !== "EPIPE") {
+			console.error("cloak transport pipeline error:", err);
+		}
+	});
 
-  // Return the writable side — pino writes log lines here.
-  return redactor;
+	// Return the writable side — pino writes log lines here.
+	return redactor;
 }

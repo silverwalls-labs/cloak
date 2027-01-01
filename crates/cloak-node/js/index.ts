@@ -25,13 +25,13 @@
 
 // Core API
 export {
-  createEngine,
-  CloakError,
-  type CloakConfig,
-  type CloakEngine,
-  type CloakSession,
-  type CloakStats,
-  type RedactResult,
+	createEngine,
+	CloakError,
+	type CloakConfig,
+	type CloakEngine,
+	type CloakSession,
+	type CloakStats,
+	type RedactResult,
 } from "./engine.ts";
 
 // Config types (re-exported for convenience)

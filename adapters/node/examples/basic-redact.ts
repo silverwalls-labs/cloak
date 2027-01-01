@@ -8,7 +8,7 @@
 import { createEngine } from "../src/index.ts";
 
 const engine = await createEngine({
-  redaction: { digestKey: "env:CLOAK_DIGEST_KEY" },
+	redaction: { digestKey: "env:CLOAK_DIGEST_KEY" },
 });
 
 // One-shot: string in, { output, stats } out.

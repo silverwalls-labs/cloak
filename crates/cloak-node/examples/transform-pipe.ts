@@ -12,7 +12,7 @@
 import { createEngine, createCloakTransform } from "../js/index.ts";
 
 const engine = createEngine({
-  redaction: { digestKey: "env:CLOAK_DIGEST_KEY" },
+	redaction: { digestKey: "env:CLOAK_DIGEST_KEY" },
 });
 
 const redactor = createCloakTransform(engine);

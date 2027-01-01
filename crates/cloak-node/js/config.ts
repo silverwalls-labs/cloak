@@ -9,16 +9,16 @@
 
 /** Per-rule configuration (mirrors `[rules.<id>]` in TOML). */
 export interface RuleConfig {
-  enabled?: boolean;
+	enabled?: boolean;
 }
 
 /** Redaction section (mirrors `[redaction]` in TOML). */
 export interface RedactionConfig {
-  /**
-   * Digest key source — typically `"env:CLOAK_DIGEST_KEY"`.
-   * Maps to `digest_key` in the TOML config.
-   */
-  digestKey?: string;
+	/**
+	 * Digest key source — typically `"env:CLOAK_DIGEST_KEY"`.
+	 * Maps to `digest_key` in the TOML config.
+	 */
+	digestKey?: string;
 }
 
 /**
@@ -29,21 +29,21 @@ export interface RedactionConfig {
  * `"phone-intl"`, etc.).
  */
 export interface CloakConfig {
-  redaction?: RedactionConfig;
-  rules?: Record<string, RuleConfig>;
+	redaction?: RedactionConfig;
+	rules?: Record<string, RuleConfig>;
 }
 
 // ── Serialization ──────────────────────────────────────────────────
 
 /** Escape a TOML basic string value. */
 function tomlString(value: string): string {
-  const escaped = value
-    .replace(/\\/g, "\\\\")
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, "\\n")
-    .replace(/\r/g, "\\r")
-    .replace(/\t/g, "\\t");
-  return `"${escaped}"`;
+	const escaped = value
+		.replace(/\\/g, "\\\\")
+		.replace(/"/g, '\\"')
+		.replace(/\n/g, "\\n")
+		.replace(/\r/g, "\\r")
+		.replace(/\t/g, "\\t");
+	return `"${escaped}"`;
 }
 
 /**
@@ -58,11 +58,11 @@ const VALID_RULE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Reject rule IDs that would produce an invalid or misinterpreted TOML section header. */
 function validateRuleId(ruleId: string): void {
-  if (!VALID_RULE_ID.test(ruleId)) {
-    throw new Error(
-      `invalid rule ID "${ruleId}": must be kebab-case (e.g. "github-token", "phone-intl")`,
-    );
-  }
+	if (!VALID_RULE_ID.test(ruleId)) {
+		throw new Error(
+			`invalid rule ID "${ruleId}": must be kebab-case (e.g. "github-token", "phone-intl")`,
+		);
+	}
 }
 
 /**
@@ -73,26 +73,26 @@ function validateRuleId(ruleId: string): void {
  * property names, so use quoted keys: `{ 'phone-intl': { enabled: false } }`.
  */
 export function configToToml(config: CloakConfig): string {
-  const lines: string[] = [];
+	const lines: string[] = [];
 
-  if (config.redaction) {
-    lines.push("[redaction]");
-    if (config.redaction.digestKey !== undefined) {
-      lines.push(`digest_key = ${tomlString(config.redaction.digestKey)}`);
-    }
-    lines.push("");
-  }
+	if (config.redaction) {
+		lines.push("[redaction]");
+		if (config.redaction.digestKey !== undefined) {
+			lines.push(`digest_key = ${tomlString(config.redaction.digestKey)}`);
+		}
+		lines.push("");
+	}
 
-  if (config.rules) {
-    for (const [ruleId, ruleConfig] of Object.entries(config.rules)) {
-      validateRuleId(ruleId);
-      lines.push(`[rules.${ruleId}]`);
-      if (ruleConfig.enabled !== undefined) {
-        lines.push(`enabled = ${ruleConfig.enabled}`);
-      }
-      lines.push("");
-    }
-  }
+	if (config.rules) {
+		for (const [ruleId, ruleConfig] of Object.entries(config.rules)) {
+			validateRuleId(ruleId);
+			lines.push(`[rules.${ruleId}]`);
+			if (ruleConfig.enabled !== undefined) {
+				lines.push(`enabled = ${ruleConfig.enabled}`);
+			}
+			lines.push("");
+		}
+	}
 
-  return lines.join("\n");
+	return lines.join("\n");
 }
