@@ -443,7 +443,7 @@ jobs:
 
       - name: npm pack + install-from-tarball smoke (F17)
         # The packed tarball is what a consumer installs — verify it is
-        # complete and functional, not just the working tree. prepack
+        # complete and functional, not just the working tree. The build
         # compiles src/ to dist/ (plain ESM JS: Node refuses to
         # type-strip .ts files under node_modules), so the installed
         # package runs without any TypeScript flags.
@@ -451,6 +451,7 @@ jobs:
           CLOAK_WASM_PATH: ${{ github.workspace }}/wasm-artifact/cloak_wasm.wasm
         working-directory: adapters/node
         run: |
+          npm run build
           npm pack --pack-destination /tmp
           SMOKE_DIR=$(mktemp -d)
           cd "$SMOKE_DIR"
@@ -817,7 +818,7 @@ jobs:
       - name: npm pack + install-from-tarball smoke
         # The packed tarball is what a consumer installs — verify it is
         # complete and functional from a clean directory outside the
-        # source tree. prepack compiles js/ to dist/ (plain ESM JS:
+        # source tree. The build compiles js/ to dist/ (plain ESM JS:
         # Node refuses to type-strip .ts files under node_modules),
         # so the installed package runs without any TypeScript flags.
         working-directory: crates/cloak-node
@@ -882,6 +883,10 @@ jobs:
         run: npm ci
 
       - name: Build native prebuild (release)
+        # --use-napi-cross downloads its toolchain with `npm pack <package>`.
+        # npm counts that as a remote dependency, which .npmrc refuses.
+        env:
+          npm_config_allow_remote: all
         working-directory: crates/cloak-node
         run: npx napi build --release --platform --esm ${{ matrix.napi-cross }} --target ${{ matrix.target }}
 
