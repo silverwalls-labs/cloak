@@ -12,8 +12,9 @@ requires-python = ">=3.13"
 dependencies = [
   # Tracks wasmtime's monthly majors — pin one major, uv.lock pins exact.
   # Keep roughly in sync with the Rust-side wasmtime used by crates/wasm-parity
-  # so throughput receipts stay comparable. (Both sides sit on 50.0.1.)
-  "wasmtime>=50,<51",
+  # so throughput receipts stay comparable. (Rust sits on 52.0.1; there is
+  # no wasmtime-py 52 yet.)
+  "wasmtime>=51,<52",
 ]
 classifiers = [
   # Never published — this adapter is consumed from the repo (see README).
