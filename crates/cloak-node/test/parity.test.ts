@@ -21,136 +21,136 @@ import { createEngine, type CloakEngine } from "../js/index.ts";
 const KEY_MATERIAL = "integration-test-key";
 
 const CONFIG = {
-  redaction: { digestKey: `env:CLOAK_DIGEST_KEY` },
+	redaction: { digestKey: `env:CLOAK_DIGEST_KEY` },
 } as const;
 
 // ── Fixtures ───────────────────────────────────────────────────────
 
 interface Vector {
-  name: string;
-  input: string; // hex
-  expected: string; // hex
+	name: string;
+	input: string; // hex
+	expected: string; // hex
 }
 
 async function loadVectors(): Promise<Vector[]> {
-  const thisDir = path.dirname(fileURLToPath(import.meta.url));
-  const raw = await readFile(
-    path.join(thisDir, "fixtures/vectors.json"),
-    "utf-8",
-  );
-  return JSON.parse(raw) as Vector[];
+	const thisDir = path.dirname(fileURLToPath(import.meta.url));
+	const raw = await readFile(
+		path.join(thisDir, "fixtures/vectors.json"),
+		"utf-8",
+	);
+	return JSON.parse(raw) as Vector[];
 }
 
 // ── Tests ──────────────────────────────────────────────────────────
 
 describe("parity — one-shot redact()", () => {
-  let engine: CloakEngine;
-  let vectors: Vector[];
+	let engine: CloakEngine;
+	let vectors: Vector[];
 
-  before(async () => {
-    vectors = await loadVectors();
-    engine = createEngine(CONFIG, {
-      CLOAK_DIGEST_KEY: KEY_MATERIAL,
-    });
-  });
+	before(async () => {
+		vectors = await loadVectors();
+		engine = createEngine(CONFIG, {
+			CLOAK_DIGEST_KEY: KEY_MATERIAL,
+		});
+	});
 
-  after(() => engine?.dispose());
+	after(() => engine?.dispose());
 
-  it("every vector produces byte-identical output", () => {
-    for (const v of vectors) {
-      const input = Buffer.from(v.input, "hex");
-      const expected = Buffer.from(v.expected, "hex");
-      const { output: actual } = engine.redact(input);
+	it("every vector produces byte-identical output", () => {
+		for (const v of vectors) {
+			const input = Buffer.from(v.input, "hex");
+			const expected = Buffer.from(v.expected, "hex");
+			const { output: actual } = engine.redact(input);
 
-      assert.deepStrictEqual(
-        actual,
-        expected,
-        `vector "${v.name}" output mismatch\n` +
-          `  input:    ${input.toString()}\n` +
-          `  got:      ${actual.toString()}\n` +
-          `  expected: ${expected.toString()}`,
-      );
-    }
-  });
+			assert.deepStrictEqual(
+				actual,
+				expected,
+				`vector "${v.name}" output mismatch\n` +
+					`  input:    ${input.toString()}\n` +
+					`  got:      ${actual.toString()}\n` +
+					`  expected: ${expected.toString()}`,
+			);
+		}
+	});
 });
 
 describe("parity — streaming push+finish", () => {
-  let engine: CloakEngine;
-  let vectors: Vector[];
+	let engine: CloakEngine;
+	let vectors: Vector[];
 
-  before(async () => {
-    vectors = await loadVectors();
-    engine = createEngine(CONFIG, {
-      CLOAK_DIGEST_KEY: KEY_MATERIAL,
-    });
-  });
+	before(async () => {
+		vectors = await loadVectors();
+		engine = createEngine(CONFIG, {
+			CLOAK_DIGEST_KEY: KEY_MATERIAL,
+		});
+	});
 
-  after(() => engine?.dispose());
+	after(() => engine?.dispose());
 
-  it("every vector produces byte-identical output via session", () => {
-    for (const v of vectors) {
-      const input = Buffer.from(v.input, "hex");
-      const expected = Buffer.from(v.expected, "hex");
+	it("every vector produces byte-identical output via session", () => {
+		for (const v of vectors) {
+			const input = Buffer.from(v.input, "hex");
+			const expected = Buffer.from(v.expected, "hex");
 
-      const session = engine.session();
-      const pushed = session.push(input);
-      const { output: flushed } = session.finish();
-      const actual = Buffer.concat([pushed, flushed]);
+			const session = engine.session();
+			const pushed = session.push(input);
+			const { output: flushed } = session.finish();
+			const actual = Buffer.concat([pushed, flushed]);
 
-      assert.deepStrictEqual(
-        actual,
-        expected,
-        `vector "${v.name}" streaming mismatch\n` +
-          `  input:    ${input.toString()}\n` +
-          `  got:      ${actual.toString()}\n` +
-          `  expected: ${expected.toString()}`,
-      );
-    }
-  });
+			assert.deepStrictEqual(
+				actual,
+				expected,
+				`vector "${v.name}" streaming mismatch\n` +
+					`  input:    ${input.toString()}\n` +
+					`  got:      ${actual.toString()}\n` +
+					`  expected: ${expected.toString()}`,
+			);
+		}
+	});
 });
 
 describe("parity — edge cases", () => {
-  let engine: CloakEngine;
+	let engine: CloakEngine;
 
-  before(() => {
-    engine = createEngine(CONFIG, {
-      CLOAK_DIGEST_KEY: KEY_MATERIAL,
-    });
-  });
+	before(() => {
+		engine = createEngine(CONFIG, {
+			CLOAK_DIGEST_KEY: KEY_MATERIAL,
+		});
+	});
 
-  after(() => engine?.dispose());
+	after(() => engine?.dispose());
 
-  it("empty input produces empty output", () => {
-    const { output } = engine.redact(Buffer.alloc(0));
-    assert.equal(output.length, 0, "empty input should produce empty output");
-  });
+	it("empty input produces empty output", () => {
+		const { output } = engine.redact(Buffer.alloc(0));
+		assert.equal(output.length, 0, "empty input should produce empty output");
+	});
 
-  it("clean input passes through unchanged", () => {
-    const input = "hello world, no secrets here\n";
-    const { output } = engine.redact(input);
-    assert.equal(
-      output.toString(),
-      input,
-      "clean input should pass through unchanged",
-    );
-  });
+	it("clean input passes through unchanged", () => {
+		const input = "hello world, no secrets here\n";
+		const { output } = engine.redact(input);
+		assert.equal(
+			output.toString(),
+			input,
+			"clean input should pass through unchanged",
+		);
+	});
 
-  it("string input accepted and redacted", () => {
-    const input = "token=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";
-    const { output } = engine.redact(input);
-    assert.ok(
-      output.toString().includes("[CLOAK:github-token:"),
-      `string input not redacted: ${output.toString()}`,
-    );
-  });
+	it("string input accepted and redacted", () => {
+		const input = "token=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";
+		const { output } = engine.redact(input);
+		assert.ok(
+			output.toString().includes("[CLOAK:github-token:"),
+			`string input not redacted: ${output.toString()}`,
+		);
+	});
 
-  it("redact() returns stats", () => {
-    const input = "token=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";
-    const { stats } = engine.redact(input);
-    assert.ok(stats.bytes_processed > 0, "bytes_processed should be > 0");
-    assert.ok(
-      stats.matches["github-token"] >= 1,
-      "stats should report github-token match",
-    );
-  });
+	it("redact() returns stats", () => {
+		const input = "token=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";
+		const { stats } = engine.redact(input);
+		assert.ok(stats.bytes_processed > 0, "bytes_processed should be > 0");
+		assert.ok(
+			stats.matches["github-token"] >= 1,
+			"stats should report github-token match",
+		);
+	});
 });

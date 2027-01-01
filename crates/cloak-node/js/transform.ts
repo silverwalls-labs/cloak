@@ -27,49 +27,49 @@ import type { CloakEngine, CloakSession } from "./engine.ts";
  * stream.
  */
 export function createCloakTransform(engine: CloakEngine): Transform {
-  let session: CloakSession | null = engine.session();
+	let session: CloakSession | null = engine.session();
 
-  return new Transform({
-    transform(
-      chunk: Buffer,
-      _encoding: BufferEncoding,
-      callback: TransformCallback,
-    ): void {
-      if (!session) {
-        callback(new Error("cloak transform already finished"));
-        return;
-      }
-      try {
-        const out = session.push(chunk);
-        if (out.length > 0) this.push(out);
-        callback();
-      } catch (err) {
-        callback(err instanceof Error ? err : new Error(String(err)));
-      }
-    },
+	return new Transform({
+		transform(
+			chunk: Buffer,
+			_encoding: BufferEncoding,
+			callback: TransformCallback,
+		): void {
+			if (!session) {
+				callback(new Error("cloak transform already finished"));
+				return;
+			}
+			try {
+				const out = session.push(chunk);
+				if (out.length > 0) this.push(out);
+				callback();
+			} catch (err) {
+				callback(err instanceof Error ? err : new Error(String(err)));
+			}
+		},
 
-    flush(callback: TransformCallback): void {
-      if (!session) {
-        callback();
-        return;
-      }
-      try {
-        const { output } = session.finish();
-        if (output.length > 0) this.push(output);
-        session = null;
-        callback();
-      } catch (err) {
-        callback(err instanceof Error ? err : new Error(String(err)));
-      }
-    },
+		flush(callback: TransformCallback): void {
+			if (!session) {
+				callback();
+				return;
+			}
+			try {
+				const { output } = session.finish();
+				if (output.length > 0) this.push(output);
+				session = null;
+				callback();
+			} catch (err) {
+				callback(err instanceof Error ? err : new Error(String(err)));
+			}
+		},
 
-    destroy(err, callback) {
-      // Abort the session on premature destruction (broken pipe, etc.).
-      if (session) {
-        session.abort();
-        session = null;
-      }
-      callback(err);
-    },
-  });
+		destroy(err, callback) {
+			// Abort the session on premature destruction (broken pipe, etc.).
+			if (session) {
+				session.abort();
+				session = null;
+			}
+			callback(err);
+		},
+	});
 }

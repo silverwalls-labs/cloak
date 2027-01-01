@@ -17,7 +17,7 @@ import { createEngine, createCloakTransform } from "../src/index.ts";
 
 // Create the cloak engine and a Transform stream.
 const engine = await createEngine({
-  redaction: { digestKey: "env:CLOAK_DIGEST_KEY" },
+	redaction: { digestKey: "env:CLOAK_DIGEST_KEY" },
 });
 
 const redactor = createCloakTransform(engine);
@@ -28,26 +28,26 @@ redactor.pipe(process.stdout);
 
 // Create a pino logger that writes to the redactor stream.
 const logger = pino(
-  { level: "info" },
-  // pino.destination wraps a fd/stream; here we write directly to
-  // the Transform so every log line flows through cloak.
-  redactor as unknown as Writable,
+	{ level: "info" },
+	// pino.destination wraps a fd/stream; here we write directly to
+	// the Transform so every log line flows through cloak.
+	redactor as unknown as Writable,
 );
 
 // ── Example usage ──────────────────────────────────────────────────
 
 logger.info("Application starting");
 logger.info(
-  { token: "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" },
-  "User authenticated",
+	{ token: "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" },
+	"User authenticated",
 );
 logger.warn(
-  { apiKey: "AKIAIOSFODNN7EXAMPLE" },
-  "External API call failed",
+	{ apiKey: "AKIAIOSFODNN7EXAMPLE" },
+	"External API call failed",
 );
 logger.info("Clean log line — no secrets here");
 
 // Let the stream finish before exiting.
 redactor.end(() => {
-  engine.dispose();
+	engine.dispose();
 });
